@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Media Genie — Image Compress & Video Converter</title>
+  <meta name="description" content="Compress images, change formats, transcode videos, and convert video to audio — all in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1120;
+      --card:#151735cc;
+      --card-solid:#171936;
+      --txt:#eef1ff;
+      --muted:#b8c0ff;
+      --brand1:#7c3aed;
+      --brand2:#22d3ee;
+      --accent:#10b981;
+      --danger:#ef4444;
+      --warning:#f59e0b;
+      --shadow: 0 15px 40px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Poppins, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--txt);
+      background:
+        radial-gradient(1000px 600px at 10% -10%, rgba(124,58,237,.25), transparent 60%),
+        radial-gradient(800px 500px at 90% 10%, rgba(34,211,238,.2), transparent 60%),
+        linear-gradient(180deg, #0b0d1a, #090a15 60%, #0f1120);
+    }
+    a{color:inherit}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:16px;margin-bottom:14px
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px
+    }
+    .brand-badge{
+      width:38px;height:38px;border-radius:12px;
+      background:linear-gradient(135deg,var(--brand1),var(--brand2));
+      display:grid;place-items:center;color:white;box-shadow:var(--shadow);
+      font-weight:800
+    }
+    nav{
+      display:flex;gap:8px;flex-wrap:wrap
+    }
+    .tab{
+      background:transparent;border:1px solid #2a2e66;color:var(--txt);
+      padding:10px 14px;border-radius:12px;cursor:pointer;
+      transition:.2s; backdrop-filter: blur(10px);
+    }
+    .tab.active{background:linear-gradient(135deg,#2a2f71,#22265d); border-color:#3f4599}
+    .hero{
+      background:linear-gradient(135deg, rgba(124,58,237,.15), rgba(34,211,238,.08));
+      border:1px solid #2a2e66;
+      border-radius:var(--radius);
+      padding:26px; box-shadow:var(--shadow); margin:14px 0 22px 0;
+    }
+    .hero h1{margin:0 0 8px 0; font-size:28px}
+    .hero p{margin:0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:900px){ .grid{grid-template-columns:1fr 1fr} }
+    .card{
+      background:var(--card);
+      border:1px solid #2a2e66;
+      border-radius:var(--radius);
+      padding:18px; box-shadow:var(--shadow);
+    }
+    .card h3{margin:0 0 12px 0}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .field{
+      display:flex;flex-direction:column;gap:6px;min-width:170px;flex:1
+    }
+    label{color:var(--muted);font-size:13px}
+    input[type="number"], select, input[type="text"]{
+      background:#10122a; border:1px solid #2a2e66;color:var(--txt);
+      padding:10px 12px;border-radius:12px;outline:none
+    }
+    input[type="range"]{width:100%}
+    .btn{
+      background:linear-gradient(135deg,var(--brand1),var(--brand2));
+      color:white;border:none;border-radius:12px;
+      padding:10px 14px;cursor:pointer;font-weight:600; box-shadow:var(--shadow)
+    }
+    .btn.secondary{background:#1f234d}
+    .btn.danger{background:#341a1a;border:1px solid #5f2a2a}
+    .drop{
+      border:2px dashed #3a3f86; border-radius:14px;padding:18px;text-align:center;
+      color:var(--muted); transition:.2s
+    }
+    .drop.drag{border-color:#22d3ee; color:#22d3ee; background:#0d1235}
+    .results{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+    @media(min-width:680px){ .results{grid-template-columns:1fr 1fr} }
+    .item{
+      background:#10122a;border:1px solid #2a2e66;border-radius:14px;padding:12px
+    }
+    .item .row{justify-content:space-between}
+    .thumb{width:100%;max-height:240px;object-fit:contain;border-radius:10px;background:#0b0d1a}
+    .small{font-size:12px;color:var(--muted)}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:6px 10px;border-radius:999px;border:1px solid #2a2e66;background:#121536;
+      color:#c7ccff;font-size:12px
+    }
+    .progress{
+      height:10px;background:#0d1030;border-radius:999px;overflow:hidden;border:1px solid #2a2e66
+    }
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--brand1),var(--brand2));transition:width .2s}
+    .muted{color:var(--muted)}
+    footer{opacity:.8;margin:24px 0 40px 0;text-align:center;color:var(--muted)}
+    .hint{font-size:12px;color:#9aa3ff}
+    .danger-text{color:#ff9b9b}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">KP</div>
+        <div>Kishan Pandey</div>
+      </div>
+      <nav>
+        <button class="tab active" data-tab="images">🖼️ Image Tools</button>
+        <button class="tab" data-tab="videos">🎬 Video Tools</button>
+        <button class="tab" data-tab="about">ℹ️ About</button>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1>Ek mast, attractive aur powerful media toolkit — bilkul browser ke andar ✨</h1>
+      <p>Images ko compress/convert karo, videos ka quality/size change karo, aur videos se audio nikaalo. Sab kuch offline, bina upload ke.</p>
+    </section>
+
+    <!-- IMAGE TOOLS -->
+    <section id="images" class="card">
+      <h3>🖼️ Image Compressor & Format Converter</h3>
+      <div class="grid">
+        <div>
+          <div id="imgDrop" class="drop">Drag & drop images here or <label for="imgInput" style="color:#9cc8ff; text-decoration:underline; cursor:pointer;">browse</label>
+            <input id="imgInput" type="file" accept="image/*" multiple hidden>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <div class="field">
+              <label>Target format</label>
+              <select id="imgFormat">
+                <option value="auto">Auto (best)</option>
+                <option value="webp">WebP</option>
+                <option value="jpeg">JPEG</option>
+                <option value="png">PNG</option>
+                <option value="avif">AVIF (if supported)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Quality</label>
+              <input id="imgQuality" type="range" min="0.1" max="1" step="0.05" value="0.8">
+              <div class="hint"><span id="imgQVal">0.80</span></div>
+            </div>
+            <div class="field">
+              <label>Max Width (px)</label>
+              <input id="imgMaxW" type="number" placeholder="e.g. 1920" />
+            </div>
+            <div class="field">
+              <label>Max Height (px)</label>
+              <input id="imgMaxH" type="number" placeholder="e.g. 1080" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button id="imgProcess" class="btn">Process Images</button>
+            <button id="imgReset" class="btn secondary">Reset</button>
+          </div>
+          <div class="hint" style="margin-top:8px">Tip: Transparent PNG ko JPEG banate time background auto white fill hoga.</div>
+        </div>
+        <div>
+          <div class="progress"><div id="imgProgress" class="bar"></div></div>
+          <div id="imgStatus" class="hint" style="margin-top:8px"></div>
+          <div id="imgResults" class="results"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO TOOLS -->
+    <section id="videos" class="card" style="display:none">
+      <h3>🎬 Video Tools — Quality/Resolution change & Video → Audio</h3>
+      <div class="grid">
+        <div>
+          <div id="vidDrop" class="drop">Drag & drop video here or <label for="vidInput" style="color:#9cc8ff; text-decoration:underline; cursor:pointer;">browse</label>
+            <input id="vidInput" type="file" accept="video/*" hidden>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <label class="badge"><input type="radio" name="vMode" value="transcode" checked> Change quality</label>
+            <label class="badge"><input type="radio" name="vMode" value="audio"> Video → Audio</label>
+          </div>
+
+          <div id="transcodeOpts" class="card" style="margin-top:12px;padding:12px">
+            <div class="row">
+              <div class="field">
+                <label>Resolution</label>
+                <select id="vRes">
+                  <option value="keep">Keep original</option>
+                  <option value="1080">1080p</option>
+                  <option value="720">720p</option>
+                  <option value="480">480p</option>
+                  <option value="360">360p</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Video bitrate (kbps)</label>
+                <select id="vBitrate">
+                  <option value="auto">Auto (smart)</option>
+                  <option value="5000">5000</option>
+                  <option value="3000">3000</option>
+                  <option value="1800">1800</option>
+                  <option value="1200">1200</option>
+                  <option value="800">800</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Framerate</label>
+                <select id="vFps">
+                  <option value="keep">Keep</option>
+                  <option value="60">60</option>
+                  <option value="30">30</option>
+                  <option value="24">24</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Output format</label>
+                <select id="vFormat">
+                  <option value="mp4">MP4 (H.264 + AAC)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="audioOpts" class="card" style="display:none;margin-top:12px;padding:12px">
+            <div class="row">
+              <div class="field">
+                <label>Audio format</label>
+                <select id="aFormat">
+                  <option value="mp3">MP3</option>
+                  <option value="m4a">M4A (AAC)</option>
+                  <option value="wav">WAV (lossless, big)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Audio bitrate</label>
+                <select id="aBitrate">
+                  <option value="128">128 kbps</option>
+                  <option value="192" selected>192 kbps</option>
+                  <option value="256">256 kbps</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px">
+            <button id="vidStart" class="btn">Start</button>
+            <button id="vidReset" class="btn secondary">Reset</button>
+          </div>
+
+          <div class="hint" style="margin-top:8px">
+            Note: Bade videos par processing time aur memory zyada lagegi. Chrome/Edge recommended. Internet off bhi chalega (sab kuch local).
+          </div>
+        </div>
+
+        <div>
+          <div class="progress"><div id="vidProgress" class="bar"></div></div>
+          <div id="vidStatus" class="hint" style="margin-top:8px"></div>
+          <div id="vidResults" class="results"></div>
+          <div id="vidWarn" class="danger-text" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about" class="card" style="display:none">
+      <h3>ℹ️ About & Tips</h3>
+      <ul class="muted">
+        <li>Sab processing aapke browser me hoti hai. Files kisi server pe upload nahi hoti.</li>
+        <li>Fast performance ke liye Chrome/Edge latest use karein. Agar video bahut bada hai, RAM ki limit aa sakti hai.</li>
+        <li>Production deploy ke liye COOP/COEP headers lagao (optional) taaki ffmpeg.wasm multi‑thread fast chale.</li>
+      </ul>
+      <div class="hint">
+        
+        <pre>npx serve</pre>
+      </div>
+    </section>
+
+    <footer>
+      Made by Kishan Pandey. Privacy‑first. No uploads.
+    </footer>
+  </div>
+
+  <!-- Dependencies -->
+  <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.7/dist/ffmpeg.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+  <script>
+    // ---------- Helpers ----------
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function humanSize(bytes){
+      if (!bytes && bytes !== 0) return '-';
+      const units=['B','KB','MB','GB']; let i=0; let num=bytes;
+      while(num>=1024 && i<units.length-1){ num/=1024; i++; }
+      return `${num.toFixed(num>=100?0:num>=10?1:2)} ${units[i]}`;
+    }
+
+    function downloadBlob(blob, filename){
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      a.remove(); setTimeout(()=> URL.revokeObjectURL(url), 1000);
+    }
+
+    function extOf(name){
+      const p=name.split('.'); return p.length>1?p.pop().toLowerCase():'';
+    }
+
+    // ---------- Tabs ----------
+    $$('.tab').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        $$('.tab').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        ['images','videos','about'].forEach(id => $('#'+id).style.display='none');
+        $('#'+btn.dataset.tab).style.display='block';
+      });
+    });
+
+    // ---------- Image Tools ----------
+    const imgInput = $('#imgInput');
+    const imgDrop = $('#imgDrop');
+    const imgFormat = $('#imgFormat');
+    const imgQuality = $('#imgQuality');
+    const imgQVal = $('#imgQVal');
+    const imgMaxW = $('#imgMaxW');
+    const imgMaxH = $('#imgMaxH');
+    const imgProcessBtn = $('#imgProcess');
+    const imgResetBtn = $('#imgReset');
+    const imgProgress = $('#imgProgress');
+    const imgStatus = $('#imgStatus');
+    const imgResults = $('#imgResults');
+
+    let imageFiles = [];
+
+    imgQuality.addEventListener('input', ()=> imgQVal.textContent = Number(imgQuality.value).toFixed(2));
+
+    function setupDrop(dropEl, inputEl, onFiles){
+      ['dragenter','dragover'].forEach(ev => dropEl.addEventListener(ev, (e)=>{e.preventDefault();dropEl.classList.add('drag');}));
+      ['dragleave','drop'].forEach(ev => dropEl.addEventListener(ev, (e)=>{e.preventDefault();dropEl.classList.remove('drag');}));
+      dropEl.addEventListener('drop', (e)=> onFiles([...e.dataTransfer.files]));
+      inputEl.addEventListener('change', ()=> onFiles([...inputEl.files]));
+    }
+    setupDrop(imgDrop, imgInput, (files)=>{
+      const imgs = files.filter(f=> f.type.startsWith('image/'));
+      if(!imgs.length){ imgStatus.textContent='Please select image files.'; return; }
+      imageFiles.push(...imgs);
+      imgStatus.textContent = `${imageFiles.length} image(s) selected`;
+    });
+
+    imgResetBtn.addEventListener('click', ()=>{
+      imageFiles = []; imgInput.value='';
+      imgProgress.style.width='0%';
+      imgStatus.textContent=''; imgResults.innerHTML='';
+      imgMaxW.value=''; imgMaxH.value='';
+    });
+
+    async function loadImageFromFile(file){
+      return new Promise((resolve, reject)=>{
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = ()=>{ resolve(img); URL.revokeObjectURL(url); };
+        img.onerror = (e)=> reject(e);
+        img.src = url;
+      });
+    }
+
+    async function typeSupported(mime){
+      // Try toBlob with small canvas
+      const c = document.createElement('canvas'); c.width=2; c.height=2;
+      return new Promise(res=>{
+        c.toBlob(blob => res(!!blob), mime);
+      });
+    }
+
+    async function canvasToBlob(canvas, mime, quality){
+      return new Promise(async (resolve)=>{
+        // Try mime; fallback chain
+        const tryTypes = [mime, 'image/webp', 'image/jpeg', 'image/png'].filter(Boolean);
+        const attempt = async (i)=>{
+          if(i>=tryTypes.length){ resolve(null); return; }
+          const t = tryTypes[i];
+          canvas.toBlob(blob=>{
+            if(blob) resolve(blob); else attempt(i+1);
+          }, t, quality);
+        };
+        attempt(0);
+      });
+    }
+
+    function computeResize(w,h,maxW,maxH){
+      if(!maxW && !maxH) return {w,h};
+      let nw=w, nh=h;
+      if(maxW && nw > maxW){ const s = maxW/nw; nw = Math.floor(nw*s); nh = Math.floor(nh*s); }
+      if(maxH && nh > maxH){ const s = maxH/nh; nw = Math.floor(nw*s); nh = Math.floor(nh*s); }
+      // ensure even numbers for better compression
+      if(nw%2) nw--; if(nh%2) nh--;
+      return {w: Math.max(nw,2), h: Math.max(nh,2)};
+    }
+
+    async function processImages(){
+      if(!imageFiles.length){ imgStatus.textContent='Please add at least one image.'; return; }
+      imgResults.innerHTML='';
+      imgProgress.style.width='0%';
+      imgStatus.textContent='Processing...';
+
+      const q = Number(imgQuality.value);
+      const fmt = imgFormat.value; // 'auto','jpeg','png','webp','avif'
+      const maxW = Number(imgMaxW.value)||0;
+      const maxH = Number(imgMaxH.value)||0;
+
+      // Pre-check for AVIF/WebP support if selected
+      let targetMime = null;
+      if(fmt === 'auto'){
+        // Prefer AVIF > WebP > JPEG > PNG
+        if(await typeSupported('image/avif')) targetMime='image/avif';
+        else if(await typeSupported('image/webp')) targetMime='image/webp';
+        else targetMime='image/jpeg';
+      } else {
+        const map = {jpeg:'image/jpeg', png:'image/png', webp:'image/webp', avif:'image/avif'};
+        targetMime = map[fmt] || 'image/jpeg';
+      }
+
+      const zip = new JSZip();
+      let totalBefore=0, totalAfter=0;
+
+      for(let i=0;i<imageFiles.length;i++){
+        const f = imageFiles[i];
+        totalBefore += f.size;
+
+        const img = await loadImageFromFile(f);
+        const {w,h} = computeResize(img.naturalWidth||img.width, img.naturalHeight||img.height, maxW, maxH);
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        // Fill white for formats without alpha (e.g., JPEG)
+        const wantAlpha = (targetMime==='image/png' || targetMime==='image/webp' || targetMime==='image/avif');
+        if(!wantAlpha){
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0,0,w,h);
+        }
+        ctx.drawImage(img, 0,0, w, h);
+
+        const blob = await canvasToBlob(canvas, targetMime, q);
+        if(!blob){
+          imgStatus.textContent='Some formats not supported by this browser.';
+          continue;
+        }
+        totalAfter += blob.size;
+
+        const outExt = (blob.type==='image/png')?'png' : (blob.type==='image/webp')?'webp' : (blob.type==='image/avif')?'avif' : 'jpg';
+        const base = f.name.replace(/\.[^.]+$/,'');
+        const outName = `${base}-compressed.${outExt}`;
+
+        // Add to zip
+        const ab = await blob.arrayBuffer();
+        zip.file(outName, ab);
+
+        // UI Card
+        const url = URL.createObjectURL(blob);
+        const el = document.createElement('div');
+        el.className='item';
+        el.innerHTML = `
+          <div class="row" style="margin-bottom:8px">
+            <div class="badge">📄 ${f.name}</div>
+            <div class="badge">➡️ ${outName}</div>
+          </div>
+          <img class="thumb" src="${url}" alt="${outName}">
+          <div class="row" style="margin-top:8px">
+            <div class="small">Before: ${humanSize(f.size)} | After: ${humanSize(blob.size)} | Saved: ${(100 - (blob.size / f.size)*100).toFixed(1)}%</div>
+            <button class="btn secondary" data-dl>Download</button>
+          </div>
+        `;
+        el.querySelector('[data-dl]').addEventListener('click', ()=> downloadBlob(blob, outName));
+        imgResults.appendChild(el);
+
+        imgProgress.style.width = `${Math.round(((i+1)/imageFiles.length)*100)}%`;
+      }
+
+      // Zip all
+      const zipBlob = await zip.generateAsync({type:'blob'});
+      const allBtn = document.createElement('button');
+      allBtn.className='btn'; allBtn.textContent='Download All (ZIP)';
+      allBtn.addEventListener('click', ()=> downloadBlob(zipBlob, 'images-processed.zip'));
+      const summary = document.createElement('div');
+      summary.className='row';
+      summary.style.marginTop='10px';
+      summary.innerHTML = `
+        <div class="badge">Total before: ${humanSize(totalBefore)}</div>
+        <div class="badge">Total after: ${humanSize(totalAfter)}</div>
+        <div class="badge">Saved: ${(100 - (totalAfter/totalBefore)*100).toFixed(1)}%</div>
+      `;
+      summary.appendChild(allBtn);
+      imgResults.prepend(summary);
+
+      imgStatus.textContent='Done ✅';
+    }
+
+    imgProcessBtn.addEventListener('click', ()=> processImages());
+
+    // ---------- Video Tools ----------
+    const vidInput = $('#vidInput');
+    const vidDrop = $('#vidDrop');
+    const vidStart = $('#vidStart');
+    const vidReset = $('#vidReset');
+    const vidProgress = $('#vidProgress');
+    const vidStatus = $('#vidStatus');
+    const vidWarn = $('#vidWarn');
+    const vidResults = $('#vidResults');
+    const vRes = $('#vRes');
+    const vBitrate = $('#vBitrate');
+    const vFps = $('#vFps');
+    const vFormat = $('#vFormat');
+    const aFormat = $('#aFormat');
+    const aBitrate = $('#aBitrate');
+
+    let videoFile = null;
+
+    setupDrop(vidDrop, vidInput, (files)=>{
+      const v = files.find(f=> f.type.startsWith('video/'));
+      if(!v){ vidStatus.textContent='Please select a video file.'; return; }
+      videoFile = v;
+      vidStatus.textContent = `Selected: ${v.name} (${humanSize(v.size)})`;
+    });
+
+    // Toggle modes
+    $$('input[name="vMode"]').forEach(r=>{
+      r.addEventListener('change', ()=>{
+        const mode = document.querySelector('input[name="vMode"]:checked').value;
+        $('#transcodeOpts').style.display = (mode==='transcode') ? 'block' : 'none';
+        $('#audioOpts').style.display = (mode==='audio') ? 'block' : 'none';
+      });
+    });
+
+    vidReset.addEventListener('click', ()=>{
+      videoFile=null; vidInput.value='';
+      vidProgress.style.width='0%'; vidStatus.textContent=''; vidWarn.textContent=''; vidResults.innerHTML='';
+    });
+
+    // FFmpeg init
+    let ffmpeg=null, ffmpegLoading=false, ffmpegReady=false;
+    async function initFFmpeg(){
+      if(ffmpegReady || ffmpegLoading) return;
+      ffmpegLoading=true;
+      try{
+        const { createFFmpeg, fetchFile } = FFmpeg;
+        window._fetchFile = fetchFile; // expose for reuse
+        ffmpeg = createFFmpeg({
+          log: true,
+          progress: p => {
+            // p = {ratio:0..1, time, frames}
+            if(p && typeof p.ratio==='number'){
+              vidProgress.style.width = Math.round(p.ratio*100)+'%';
+            }
+          }
+        });
+        vidStatus.textContent='Loading video engine (first time only)...';
+        await ffmpeg.load();
+        ffmpegReady=true;
+        vidStatus.textContent='Video engine ready ✅';
+      }catch(e){
+        vidWarn.textContent='FFmpeg load failed. Try refreshing or use Chrome/Edge latest.';
+        console.error(e);
+      }finally{
+        ffmpegLoading=false;
+      }
+    }
+
+    function smartBitrateFor(res){
+      const map={1080:5000, 720:2500, 480:1200, 360:800};
+      return map[res] || 2500;
+    }
+
+    async function transcodeVideo(){
+      const { fetchFile } = window._fetchFile ? { fetchFile: window._fetchFile } : FFmpeg;
+      if(!videoFile){ vidStatus.textContent='Please select a video file.'; return; }
+      await initFFmpeg(); if(!ffmpegReady) return;
+
+      vidWarn.textContent=''; vidResults.innerHTML=''; vidProgress.style.width='0%';
+
+      const inputExt = extOf(videoFile.name) || 'mp4';
+      const inputName = 'input.'+inputExt;
+      const outExt = vFormat.value; // 'mp4'
+      const resSel = vRes.value;
+      const fpsSel = vFps.value;
+      let brSel = vBitrate.value;
+
+      const args = ['-i', inputName];
+
+      // Filters
+      if(resSel !== 'keep'){
+        const h = Number(resSel);
+        args.push('-vf', `scale=-2:${h}`);
+        if(brSel==='auto') brSel = String(smartBitrateFor(h));
+      }else{
+        if(brSel==='auto') brSel = '2500';
+      }
+      if(fpsSel !== 'keep'){
+        args.push('-r', fpsSel);
+      }
+
+      // Codecs and params (try libx264 + aac; fallback to mpeg4)
+      const outName = 'output.'+outExt;
+      const common = [
+        '-c:v','libx264','-preset','veryfast','-b:v', `${brSel}k`,
+        '-c:a','aac','-b:a','128k','-movflags','+faststart'
+      ];
+
+      try{
+        vidStatus.textContent='Transcoding...';
+        ffmpeg.FS('writeFile', inputName, await fetchFile(videoFile));
+        await ffmpeg.run(...args, ...common, outName);
+      }catch(e){
+        console.warn('H.264 encode failed, trying fallback...', e);
+        // Fallback without libx264
+        try{
+          const fb = ['-c:v','mpeg4','-qscale:v','5','-c:a','aac','-b:a','128k'];
+          await ffmpeg.run(...args, ...fb, outName);
+          vidWarn.textContent='Used MPEG4 fallback (slightly larger files).';
+        }catch(e2){
+          vidWarn.textContent='Transcode failed. Try a smaller file or different browser.';
+          console.error(e2);
+          return;
+        }
+      }
+
+      const data = ffmpeg.FS('readFile', outName);
+      const blob = new Blob([data.buffer], {type: 'video/mp4'});
+      const url = URL.createObjectURL(blob);
+
+      const el = document.createElement('div');
+      el.className='item';
+      el.innerHTML = `
+        <div class="row" style="margin-bottom:8px">
+          <div class="badge">📄 ${videoFile.name}</div>
+          <div class="badge">➡️ output.${outExt}</div>
+        </div>
+        <video class="thumb" src="${url}" controls></video>
+        <div class="row" style="margin-top:8px">
+          <div class="small">Before: ${humanSize(videoFile.size)} | After: ${humanSize(blob.size)}</div>
+          <button class="btn" data-dl>Download</button>
+        </div>
+      `;
+      el.querySelector('[data-dl]').addEventListener('click', ()=> downloadBlob(blob, `output.${outExt}`));
+      vidResults.appendChild(el);
+
+      // cleanup
+      try{ ffmpeg.FS('unlink', inputName); ffmpeg.FS('unlink', outName); }catch{}
+      vidStatus.textContent='Done ✅';
+      vidProgress.style.width='100%';
+    }
+
+    async function videoToAudio(){
+      const { fetchFile } = window._fetchFile ? { fetchFile: window._fetchFile } : FFmpeg;
+      if(!videoFile){ vidStatus.textContent='Please select a video file.'; return; }
+      await initFFmpeg(); if(!ffmpegReady) return;
+
+      vidWarn.textContent=''; vidResults.innerHTML=''; vidProgress.style.width='0%';
+
+      const inputExt = extOf(videoFile.name) || 'mp4';
+      const inputName = 'input.'+inputExt;
+
+      const fmt = aFormat.value; // mp3/m4a/wav
+      const abr = aBitrate.value;
+      const outName = 'audio.'+fmt;
+
+      const args = ['-i', inputName, '-vn'];
+      let codecArgs = [];
+
+      if(fmt==='mp3'){
+        codecArgs = ['-c:a','libmp3lame','-b:a', `${abr}k`];
+      }else if(fmt==='m4a'){
+        codecArgs = ['-c:a','aac','-b:a', `${abr}k`];
+      }else{ // wav
+        codecArgs = ['-c:a','pcm_s16le']; // lossless
+      }
+
+      try{
+        vidStatus.textContent='Extracting audio...';
+        ffmpeg.FS('writeFile', inputName, await fetchFile(videoFile));
+        await ffmpeg.run(...args, ...codecArgs, outName);
+      }catch(e){
+        // Fallbacks if mp3 not available
+        if(fmt==='mp3'){
+          try{
+            await ffmpeg.run(...args, '-c:a','aac','-b:a', `${abr}k`, 'audio.m4a');
+          }catch(e2){
+            vidWarn.textContent='MP3/AAC encoders not available. Trying WAV...';
+            try{
+              await ffmpeg.run(...args, '-c:a','pcm_s16le', 'audio.wav');
+            }catch(e3){
+              vidWarn.textContent='Audio extract failed. Try different browser.';
+              console.error(e3);
+              return;
+            }
+          }
+        }else{
+          vidWarn.textContent='Audio extract failed.';
+          console.error(e);
+          return;
+        }
+      }
+
+      // Find which file actually exists
+      const outTry = ['audio.'+fmt, 'audio.m4a', 'audio.wav'];
+      let found=null, mime='audio/mpeg';
+      for(const n of outTry){
+        try{ const d = ffmpeg.FS('readFile', n); found={name:n, data:d}; break; }catch{}
+      }
+      if(!found){ vidWarn.textContent='Unexpected error: no output.'; return; }
+      if(found.name.endsWith('.m4a')) mime='audio/mp4';
+      if(found.name.endsWith('.wav')) mime='audio/wav';
+
+      const blob = new Blob([found.data.buffer], {type: mime});
+      const url = URL.createObjectURL(blob);
+
+      const el = document.createElement('div');
+      el.className='item';
+      el.innerHTML = `
+        <div class="row" style="margin-bottom:8px">
+          <div class="badge">🎞️ ${videoFile.name}</div>
+          <div class="badge">➡️ ${found.name}</div>
+        </div>
+        <audio controls style="width:100%"><source src="${url}" type="${mime}"></audio>
+        <div class="row" style="margin-top:8px">
+          <div class="small">Audio size: ${humanSize(blob.size)}</div>
+          <button class="btn" data-dl>Download</button>
+        </div>
+      `;
+      el.querySelector('[data-dl]').addEventListener('click', ()=> downloadBlob(blob, found.name));
+      vidResults.appendChild(el);
+
+      // cleanup
+      try{
+        ffmpeg.FS('unlink', inputName);
+        for(const n of outTry){ try{ ffmpeg.FS('unlink', n); }catch{} }
+      }catch{}
+
+      vidStatus.textContent='Done ✅';
+      vidProgress.style.width='100%';
+    }
+
+    vidStart.addEventListener('click', async ()=>{
+      const mode = document.querySelector('input[name="vMode"]:checked').value;
+      if(mode==='transcode') await transcodeVideo();
+      else await videoToAudio();
+    });
+  </script>
+</body>
+</html>
